@@ -28,7 +28,7 @@ textarea{width:min(92vw,28rem);height:4.5em;border-radius:12px;border:2px solid 
 .w video,.w .gh{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .w video{transform:scaleX(-1)}
 .w .gh{opacity:.38;z-index:2;transform:none}
-.w.live{outline:3px solid #fff;z-index:2}
+.w.ref{outline:3px solid #ffd54a;z-index:2}.w.live{outline:3px solid #fff;z-index:2}
 .reveal{animation:rv 1s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes rv{from{transform:translateY(-120%) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
 #cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem;color:#fff;text-shadow:0 2px 8px #000;z-index:4;pointer-events:none}
@@ -126,12 +126,10 @@ function renderBooth(reveal){
  const strips=$('stage').children,st=strips[S.active-1],i=slot();
  $('who').textContent=S.active===1&&!S.guest?'Person 1: your turn':'Person 2: your turn';
  if(i>=0){
-  const w=st.querySelector(`.w[data-i="${i}"]`);w.classList.add('live');
-  if(S.stream){const v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=S.stream;w.appendChild(v);
-   const ref=S.active===2&&S.p1[i];
-   if(ref){const g=new Image();g.src=ref;g.className='gh';w.appendChild(g)}}
+  const w=st.querySelector(`.w[data-i="${i}"]`);w.classList.add('live');if(S.active===2&&S.p1[i])strips[0].querySelector(`.w[data-i="${i}"]`).classList.add('ref');
+  if(S.stream){const v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=S.stream;w.appendChild(v);}
   else{w.style.background='#f6dde1'}
-  $('msg').textContent=S.active===2&&S.p1[i]?`Shot ${i+1}: match the faded pose!`:`Shot ${i+1} of 3`;
+  $('msg').textContent=S.active===2&&S.p1[i]?`Shot ${i+1}: copy the pose in the highlighted photo!`:`Shot ${i+1} of 3`;
  }else $('msg').textContent='That is 3 out of 3!';
  const b=$('bar');b.innerHTML='';
  if(i>=0){
