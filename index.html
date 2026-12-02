@@ -21,7 +21,7 @@ button:disabled{opacity:.5}
 .hearts{font-size:2rem}
 textarea{width:min(92vw,28rem);height:4.5em;border-radius:12px;border:2px solid var(--pink);padding:8px;background:var(--card);color:var(--ink)}
 .stage{display:flex;justify-content:center;gap:14px;align-items:flex-start}
-.strip{position:relative;width:min(40vw,230px);aspect-ratio:444/1035;filter:drop-shadow(0 6px 10px rgba(80,0,10,.3));transition:transform .5s,opacity .5s}
+.strip{isolation:isolate;position:relative;width:min(40vw,230px);aspect-ratio:444/1035;filter:drop-shadow(0 6px 10px rgba(80,0,10,.3));transition:transform .5s,opacity .5s}
 .strip.dim{opacity:.55}
 .strip img.f{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .w{position:absolute;background:#ddd center/cover no-repeat;overflow:hidden;z-index:1}
@@ -48,7 +48,7 @@ textarea{width:min(92vw,28rem);height:4.5em;border-radius:12px;border:2px solid 
 .out{position:relative;z-index:2;width:min(86vw,560px);height:calc(100vh - 160px);overflow:hidden;display:flex;justify-content:center}
 .paper{display:flex;gap:10px;padding:0 10px;transform:translateY(-105%);height:max-content}
 .paper.slide{animation:so 5s linear forwards}@keyframes so{to{transform:translateY(-4px)}}
-.paper .strip{width:min(36vw,230px);filter:none}
+.paper{--sw:min(36vw,230px)}.paper .strip{width:var(--sw);filter:none}.joined{gap:0!important}.joined .strip+.strip{margin-left:calc(var(--sw)*-.1441)}#fstage{--sw:min(40vw,230px)}
 </style></head><body>
 
 <section id="start" class="screen on">
@@ -78,13 +78,13 @@ textarea{width:min(92vw,28rem);height:4.5em;border-radius:12px;border:2px solid 
 
 <section id="final" class="screen">
  <h2>All done! 💕</h2>
- <div class="stage" id="fstage"></div>
+ <div class="stage joined" id="fstage"></div>
  <h3>Print or Take pictures again?</h3>
  <button id="print">🖨️ Print</button><button class="alt" id="again">↻ Take pictures again</button>
 </section>
 
 <div id="pr"><div class="printer" id="ptr"><span class="led"></span><span id="pst">Printing…</span><i></i></div>
- <div class="out"><div class="paper" id="paper"></div></div>
+ <div class="out"><div class="paper joined" id="paper"></div></div>
  <div class="bar" id="pbar" style="position:absolute;bottom:14px;z-index:4"></div></div>
 <div class="flash" id="fl"></div>
 
@@ -221,12 +221,12 @@ $('print').onclick=()=>{
   const b=$('pbar');b.append(btn('⬇ Save picture',save),Object.assign(btn('Close',()=>pr.classList.remove('on')),{className:'alt'}))},5200)};
 
 async function save(){
- const c=document.createElement('canvas');c.width=SW*2+30;c.height=SH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ const c=document.createElement('canvas');c.width=SW+380;c.height=SH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
  const fr=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=STRIP});
  for(const [n,p] of [[0,S.p1],[1,S.p2]]){
   for(let i=0;i<3;i++){if(!p[i])continue;const im=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.src=p[i]});
-   const b=BOX[i],bw=b[2]-b[0],bh=b[3]-b[1];x.drawImage(im,b[0]+n*(SW+30),b[1],bw,bh)}
-  x.drawImage(fr,n*(SW+30),0)}
+   const b=BOX[i],bw=b[2]-b[0],bh=b[3]-b[1];x.drawImage(im,b[0]+n*380,b[1],bw,bh)}
+  x.drawImage(fr,n*380,0)}
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
  try{}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='photostrip.png';a.click()}
