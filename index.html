@@ -39,7 +39,7 @@ textarea{width:min(92vw,28rem);height:4.5em;border-radius:12px;border:2px solid 
 .link{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px}
 .link input{width:min(88vw,26rem);padding:.6em 1em;border-radius:999px;border:2px solid var(--pink);background:var(--card);color:var(--ink)}
 /* print */
-#pr{position:fixed;inset:0;background:rgba(40,0,8,.88);z-index:60;display:none;flex-direction:column;align-items:center;overflow:hidden}
+#pr{position:fixed;inset:0;background:#2a0710;z-index:60;display:none;flex-direction:column;align-items:center;overflow:hidden}
 #pr.on{display:flex}
 .printer{margin-top:5vh;width:min(86vw,560px);height:92px;border-radius:22px 22px 10px 10px;background:linear-gradient(#f6ecec,#cdbcbc);position:relative;z-index:3;box-shadow:0 10px 24px #0008;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#5a0a16}
 .printer.run{animation:sh .18s infinite}@keyframes sh{50%{transform:translateY(2px)}}
@@ -48,7 +48,7 @@ textarea{width:min(92vw,28rem);height:4.5em;border-radius:12px;border:2px solid 
 .out{position:relative;z-index:2;width:min(86vw,560px);height:calc(100vh - 160px);overflow:hidden;display:flex;justify-content:center}
 .paper{display:flex;gap:10px;padding:0 10px;transform:translateY(-105%);height:max-content}
 .paper.slide{animation:so 5s linear forwards}@keyframes so{to{transform:translateY(-4px)}}
-.paper{--sw:min(36vw,230px)}.paper .strip{width:var(--sw);filter:none}.joined{gap:0!important}.joined .strip+.strip{margin-left:calc(var(--sw)*-.1441)}#fstage{--sw:min(40vw,230px)}
+.paper{--sw:min(36vw,230px)}.paper .strip{width:var(--sw);filter:none}.joined{gap:0!important}.sheet{display:block;height:auto;width:min(80vw,460px)}.paper{padding:0!important;gap:0!important}.joined .strip+.strip{margin-left:calc(var(--sw)*-.1441)}#fstage{--sw:min(40vw,230px)}
 </style></head><body>
 
 <section id="start" class="screen on">
@@ -204,7 +204,7 @@ async function joinWith(p1,id){
 $('join').onclick=async()=>{try{await joinWith(unpack($('code').value));begin()}catch(e){alert('That code did not work. Try copying it again.')}};
 
 function finish(){unsub&&unsub();stopCam();show('final');
- const st=$('fstage');st.innerHTML='';[S.p1,S.p2].forEach(p=>st.appendChild(stripEl(p)))}
+ const st=$('fstage');st.innerHTML='';sheet().then(c=>{const im=new Image();im.className='sheet';im.src=c.toDataURL('image/png');st.appendChild(im)})}
 
 $('again').onclick=async()=>{
  if(S.guest){S.p2=[null,null,null];S.active=2}
@@ -212,23 +212,26 @@ $('again').onclick=async()=>{
  await cam();show('booth');renderBooth(true)};
 
 /* ---------- print ---------- */
-$('print').onclick=()=>{
+$('print').onclick=async()=>{
  const pr=$('pr'),pp=$('paper');pp.innerHTML='';pp.classList.remove('slide');
- [S.p1,S.p2].forEach(p=>pp.appendChild(stripEl(p)));$('pbar').innerHTML='';
+ const im=new Image();im.className='sheet';im.src=(await sheet()).toDataURL('image/png');await im.decode();pp.appendChild(im);$('pbar').innerHTML='';
  pr.classList.add('on');$('ptr').classList.add('run');$('pst').textContent='Printing…';
  void pp.offsetWidth;pp.classList.add('slide');
  setTimeout(()=>{$('ptr').classList.remove('run');$('pst').textContent='Ready! 💕';
   const b=$('pbar');b.append(btn('⬇ Save picture',save),Object.assign(btn('Close',()=>pr.classList.remove('on')),{className:'alt'}))},5200)};
 
-async function save(){
- const c=document.createElement('canvas');c.width=SW+380;c.height=SH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
- const fr=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=STRIP});
+async function sheet(){
+ const c=document.createElement('canvas');c.width=SW+380;c.height=SH;const x=c.getContext('2d');
+ const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+ const fr=await ld(STRIP);
  for(const [n,p] of [[0,S.p1],[1,S.p2]]){
-  for(let i=0;i<3;i++){if(!p[i])continue;const im=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.src=p[i]});
-   const b=BOX[i],bw=b[2]-b[0],bh=b[3]-b[1];x.drawImage(im,b[0]+n*380,b[1],bw,bh)}
+  for(let i=0;i<3;i++){if(!p[i])continue;const m=await ld(p[i]),b=BOX[i];x.drawImage(m,b[0]+n*380,b[1],b[2]-b[0],b[3]-b[1])}
   x.drawImage(fr,n*380,0)}
+ return c}
+async function save(){
+ const s=await sheet(),c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(s,0,0);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
- try{}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='photostrip.png';a.click()}
 
 /* ---------- Firebase Realtime Database (the only server this page talks to) ---------- */
